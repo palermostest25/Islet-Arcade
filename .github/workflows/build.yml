@@ -1,0 +1,106 @@
+name: Build Islet Arcade
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collection:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install Android tooling
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y librsvg2-bin
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Build browser games and CI-signed APKs
+        run: |
+          npm ci
+          npm run android
+          npm run package
+      - name: Build and check Docker server
+        run: |
+          docker compose config --quiet
+          docker compose up -d --build --wait --wait-timeout 90
+          curl -fsS http://127.0.0.1:8080/healthz
+          curl -fsS http://127.0.0.1:8080/ | cmp - dist/IsletArcade.html
+          docker compose down
+      - name: Require original signing identity and matching release games
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+          for apk in downloads/*.apk; do
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk" | grep -F 'certificate SHA-256 digest: 2bb7680ee7e7235fb787e8998c472b35d0a3b4fef41eb8ca94477c518a4ad168'
+          done
+          APK_DIR=downloads npm run package
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Web-Server-Android
+          path: release/
+          if-no-files-found: error
+          retention-days: 7
+
+  desktop:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04]
+        platform: [win32, linux]
+        arch: [x64, arm64]
+        include:
+          - {os: macos-15, platform: darwin, arch: x64}
+          - {os: macos-15, platform: darwin, arch: arm64}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: npm ci && npm run build && npm ci --prefix desktop
+      - run: node desktop/build.mjs ${{ matrix.platform }} ${{ matrix.arch }}
+      - run: unzip -tq release/*.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ matrix.platform }}-${{ matrix.arch }}
+          compression-level: 0
+          path: release/*.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [collection, desktop]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          path: release
+          merge-multiple: true
+      - name: Publish verified assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release
+          sha256sum -- *.apk *.zip > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Islet Arcade $GITHUB_REF_NAME" ./*.apk ./*.zip SHA256SUMS.txt

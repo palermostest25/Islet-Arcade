@@ -1,6 +1,21 @@
 {
   "private": true,
+  "name": "islet-arcade",
+  "version": "2.1.0",
   "type": "module",
-  "scripts": {"build":"node build.js", "android":"npm run build && bash android.sh"},
-  "dependencies": {"three":"0.170.0", "esbuild":"0.25.12", "@fontsource/lilita-one":"5.2.5","@fontsource/nunito":"5.2.6"}
+  "scripts": {
+    "build": "node build.js",
+    "android": "npm run build && bash android.sh",
+    "start": "node server.js",
+    "package": "bash package.sh"
+  },
+  "devDependencies": {
+    "@fontsource/lilita-one": "5.2.5",
+    "@fontsource/nunito": "5.2.6",
+    "esbuild": "0.25.12",
+    "three": "0.170.0"
+  },
+  "dependencies": {
+    "ws": "8.23.2"
+  }
 }

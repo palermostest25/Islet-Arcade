@@ -1,0 +1,18 @@
+[Unit]
+Description=Islet Arcade web and multiplayer
+After=network.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/islet-arcade
+Environment=HOST=127.0.0.1 PORT=8080 NODE_ENV=production
+EnvironmentFile=-/etc/default/islet-arcade
+ExecStart=/usr/bin/node /opt/islet-arcade/server.js
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

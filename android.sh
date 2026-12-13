@@ -30,7 +30,8 @@ for game in ReefRunner PocketRally SkyPost TideClub IsletArcade; do
   fi
   printf '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="%s"/>%s</svg>' "$color" "$mark" | rsvg-convert -o "$folder/res/drawable/icon.png"
   cat > "$folder/AndroidManifest.xml" <<XML
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="games.islet.${game,,}" android:versionCode="2" android:versionName="2.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="games.islet.${game,,}" android:versionCode="20100" android:versionName="2.1.0">
+  <uses-permission android:name="android.permission.INTERNET"/>
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
   <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
   <application android:label="$label" android:icon="@drawable/icon" android:hardwareAccelerated="true" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">

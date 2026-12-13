@@ -1,5 +1,10 @@
 import {launch} from './game.js'
 
+if(EDITION==='arcade'&&/^https?:$/.test(location.protocol)){
+  document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="theme-color" content="#163856">')
+  navigator.serviceWorker?.register('/sw.js').catch(()=>{})
+}
+
 const shelf=document.getElementById('shelf'),hub=document.getElementById('hub')
 const games={
   rally:['Pocket Rally','ISLAND DRIVING','#76d4ff','#ade478',`<path d="M0 94L121 24 210 106 306 48 400 134V190H0" fill="#21877c"/><path d="M0 132Q200 92 400 133V200H0" fill="#94d766"/><path d="M120 200L302 111 400 179V200" fill="#586379"/><g transform="translate(288,102) rotate(-8)"><rect x="-74" y="-48" width="138" height="95" rx="13" fill="#ff603b"/><path fill="#fff8cf" d="M-74-42H64V1H-74Z"/><path d="M-68-36H-26V-5H-68ZM-19-36H23V-5H-19ZM30-36H58V-5H30Z" fill="#235271"/><rect x="-47" y="-67" width="80" height="22" rx="6" fill="#ffbd27"/><g stroke="#142f4b" stroke-width="12" fill="#ffedbb"><circle cx="-45" cy="44" r="15"/><circle cx="36" cy="44" r="15"/></g></g>`],

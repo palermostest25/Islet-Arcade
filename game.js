@@ -7,6 +7,7 @@ import {jobs,instructions,journey} from './journey.js'
 import {crew,pilot,colours,settings,preferences,difficulties,load,save} from './crew.js'
 import {cinema} from './graphics.js'
 import {replay} from './replay.js'
+import {multiplayer} from './online.js'
 
 export function launch(mode,arcade){
 const sea=mode==='reef',air=mode==='sky',boat=mode==='tide',isles=air||boat,get=id=>document.getElementById(id)
@@ -379,11 +380,13 @@ function browse(roam=false){
   })
 }
 function pause(){
+  if(online.connected){online.exit();return}
   if(phase==='pause')return play()
   if(phase!=='play')return
   panel('pause','Paused',runName(),`<p>${hint()}</p><p>${help}</p>`,[['Resume',play],['Restart',()=>start(level,free)],code?['Routes',endless]:['Trips',()=>browse(free)],['Home',title]])
 }
 function finish(){
+  if(online.connected){online.finish();return}
   const key=code?'route'+code:level,time=elapsed.toFixed(2)
   const best=!records[key]||Number(time)<Number(records[key]);if(best)records[key]=time
   save(recordKey(),records)
@@ -418,8 +421,12 @@ for(const id of ['up','down','action']){
 }
 onkeydown=event=>{if(event.repeat||phase!=='play'&&phase!=='pause')return;keys.add(event.code);if(event.code==='KeyF')act();if(event.code==='Escape')pause()}
 onkeyup=event=>keys.delete(event.code)
-onblur=()=>{if(phase==='play')pause()}
-document.onvisibilitychange=()=>{if(document.hidden&&phase==='play')pause()}
+const online=multiplayer(mode,panel,title,route=>{
+  code=route;duel=false;setup(code%16);return {scene,player,hint:hint()}
+},play)
+get('online').onclick=()=>online.lobby()
+onblur=()=>{keys.clear();release();if(phase==='play'&&!online.connected)pause()}
+document.onvisibilitychange=()=>{if(document.hidden&&phase==='play'&&!online.connected)pause()}
 get('pause').onclick=pause;get('start').onclick=()=>start(level);get('browse').onclick=()=>browse();get('free').onclick=()=>browse(true)
 get('endless').onclick=endless;get('settings').onclick=()=>preferences(panel,title)
 get('arcade').hidden=!arcade;get('arcade').onclick=()=>location.reload()
@@ -435,6 +442,7 @@ function frame(now){
     elapsed+=interval
     const steps=Math.ceil(delta*60);for(let step=0;step<steps&&phase==='play';step++)update(delta/steps)
     race?.update(elapsed)
+    online.update(player,story?.step??done,now)
     if(now-lastHud>90){hud();lastHud=now}
   }else{map.animate(clock);if(sea||air)prop.rotation.z+=delta*2}
   follow();effects.render(clock,player);frames++

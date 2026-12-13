@@ -1,0 +1,6 @@
+*
+!*.js
+!*.png
+!package*.json
+!index.html
+!manifest.webmanifest

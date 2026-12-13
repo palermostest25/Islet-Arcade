@@ -1,4 +1,8 @@
-# Islet Arcade 2.0
+# Islet Arcade 2.1
+
+**[Latest release](https://github.com/palermostest25/Islet-Arcade/releases/latest)** · [Self-host with Docker or LXC](HOSTING.md)
+
+Windows, Linux and macOS desktop apps are distributed as ZIP files. Choose x64 for Intel/AMD or arm64 for Apple Silicon and ARM computers. Extract before opening. Desktop builds are not publisher-signed or notarized; if your OS blocks one, use the Web ZIP instead. On iPhone/iPad, open the hosted site in Safari and choose Share → Add to Home Screen. There is no native iOS IPA.
 
 **[Android: all four games](downloads/IsletArcade.apk)** · **[PC: browser collection](downloads/IsletArcade-PC.zip)**
 
@@ -6,7 +10,9 @@ For Android, download the APK and open it in Files. For PC, extract the ZIP and 
 
 Individual Android downloads: [Pocket Rally](downloads/PocketRally.apk) · [Reef Runner](downloads/ReefRunner.apk) · [Sky Post](downloads/SkyPost.apk) · [Tide Club](downloads/TideClub.apk)
 
-Four offline 3D games with sixteen trips each, free roam and generated challenges. Everything is open immediately. Best times save separately by game and difficulty in local storage where available. There are no accounts, ads, purchases or network requests.
+Four offline-capable 3D games with sixteen trips each, free roam and generated challenges. Everything is open immediately. Best times save separately by game and difficulty in local storage where available. There are no accounts, ads or purchases.
+
+**Online race:** Choose the same game on two devices. Create a room, share the six-character code and have your friend join. Both players press Ready. The host sets difficulty; your rival appears in cyan. This mode needs a running server. Hosted games automatically connect to their own origin. Downloaded builds default to `https://arcade.denby.dev` and accept another HTTPS server in the lobby. The default address only works once the owner has deployed the service. All solo and pass-and-play modes work without it.
 
 - **Pocket Rally**: driving, drifting, jumps and duckling rescue.
 - **Reef Runner**: submarine salvage, sonar searches and reef rescues.
@@ -30,3 +36,9 @@ Four offline 3D games with sixteen trips each, free roam and generated challenge
 Use Node.js 20+ and `npm ci` followed by `npm run build`. Assets and licenses are bundled into each HTML file. For APKs, install JDK 21, Android platform 35 and build-tools 35.0.0, `rsvg-convert`, OpenSSL and zip. Set `ANDROID_HOME` or provide `BUILD_TOOLS` (directory) and `ANDROID_JAR` (file), then run `npm run android` on Linux.
 
 The first Android build creates an app-specific private key under `~/.local/share/islet-signing` unless `SIGNING_DIR` is supplied. Keep this directory private and back it up securely; Android updates need the same key and a higher version code. Never distribute the key.
+
+## Publishing
+
+GitHub Actions builds on pushes to main, pull requests, version tags and manual runs. Non-tag Android artifacts use a temporary build key and cannot update installed release APKs. The release signing key stays off GitHub. Desktop builds use `npm ci --prefix desktop` followed by `node desktop/build.mjs linux x64` (or `win32` / `darwin`, `arm64`; build macOS on a Mac).
+
+For a new version, update both package versions and lockfiles, bump the Android version name and code in `android.sh`, then on the signing host run `npm ci && npm run android && npm run package`. Copy `dist/*.apk` to `downloads/` and `release/IsletArcade-Web.zip` to `downloads/IsletArcade-PC.zip`. Commit, push main, then push a matching `vMAJOR.MINOR.PATCH` tag. The workflow checks the pinned APK signing certificate and the embedded games against the fresh build before publishing the five signed APKs, web and server archives, desktop apps and checksums. Only push release tags on reviewed commits.
