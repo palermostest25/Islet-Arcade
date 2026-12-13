@@ -1,4 +1,10 @@
-import {launch} from './game.js'
+import {launch as classic} from './game.js'
+import {voyage} from './voyage.js'
+
+function launch(mode,arcade){
+  if(mode==='reef')voyage(arcade,()=>classic(mode,arcade))
+  else classic(mode,arcade)
+}
 
 if(EDITION==='arcade'&&/^https?:$/.test(location.protocol)){
   document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="theme-color" content="#163856">')

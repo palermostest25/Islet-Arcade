@@ -20,8 +20,11 @@ h1,h2{font:normal 15.8vmin/.84 pop;margin:.14em 0 .32em;letter-spacing:-.035em;t
 @media(max-aspect-ratio:1/1){#shelf{grid-template-columns:1fr;width:min(87vw,44vh)}#shelf button{height:min(17vh,35vw)}#shelf strong{font-size:min(4vh,7vw)}#shelf small{font-size:min(1.5vh,3vw)}#title h1{font-size:11vmin}}
 #opponent{top:18vmin;right:3vmin;color:#81ffff}#room{text-transform:uppercase;letter-spacing:.16em}#title #online{background:#06625f;color:#e0fff8;margin:.55em 0}#title h1{font-size:min(13vmin,10vw)}
 @media(max-height:400px){#title #online{margin:.3em 0}#title h1{font-size:11vmin}}
+.gamepad :focus{outline:3px solid #fff!important;outline-offset:3px;box-shadow:0 0 0 6px #008d99!important}.gamepad #stick,.gamepad #actions{display:none}
+VOYAGE_STYLE
 </style></head><body>
 <canvas id="view"></canvas>
+<section id="voyage" hidden><article><div id="chapter"></div><h1>The Bell<br><i>Below</i></h1><svg class="ornament" viewBox="0 0 240 22" fill="none" stroke="currentColor"><path d="M0 11H86m68 0h86M94 11h6l4 -5 5 11 5 -9 5 3 5 -10 4 20 5 -15 4 5h9"/></svg><button id="embark"></button><div class="line"><button id="outfit">Outfit & settings</button><button id="trips">Classic trips</button></div></article><footer><button id="newvoyage">New voyage</button><button id="returnHub">‹ Arcade</button></footer></section>
 <section id="hub" hidden><div class="tag">Choose your adventure</div><h2>ISLET <span>ARCADE</span></h2><div id="shelf"></div><div class="tag">Four games · Offline · Pass & play</div></section>
 <section id="title" hidden><button id="arcade">‹ Arcade</button><div class="stack"><div class="tag" id="genre"></div><h1 id="logo"></h1><button class="sun" id="start"></button><div class="line"><button id="browse">Trips</button><button id="free">Free roam</button></div><div class="line"><button id="endless">Endless</button><button id="settings">Garage</button></div><button id="online">Online race</button></div></section>
 <section id="menu" hidden><div class="panel"><div class="tag" id="label"></div><h2 id="heading"></h2><div id="content"></div><div class="line" id="options"></div></div></section>

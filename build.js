@@ -3,7 +3,7 @@ import {readFileSync,mkdirSync,writeFileSync,copyFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 const read=path=>readFileSync(path,'utf8')
 const font=(name,weight)=>'data:font/woff2;base64,'+readFileSync(`node_modules/@fontsource/${name}/files/${name}-latin-${weight}-normal.woff2`).toString('base64')
-const template=read('index.html').replace('POP',font('lilita-one',400)).replace('ROUND',font('nunito',800))
+const template=read('index.html').replace('VOYAGE_STYLE',read('voyage.css')).replace('POP',font('lilita-one',400)).replace('ROUND',font('nunito',800))
 const licenses=['three','@fontsource/lilita-one','@fontsource/nunito'].map(name=>read(`node_modules/${name}/LICENSE`)).join('\n')
 mkdirSync('dist',{recursive:true})
 for(const [mode,name] of Object.entries({reef:'Reef Runner',rally:'Pocket Rally',sky:'Sky Post',tide:'Tide Club',arcade:'Islet Arcade'})){

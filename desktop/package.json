@@ -1,7 +1,7 @@
 {
   "name": "islet-arcade",
   "productName": "Islet Arcade",
-  "version": "2.1.0",
+  "version": "2.3.0",
   "description": "Islet Arcade · four island adventures",
   "main": "main.cjs",
   "private": true,

@@ -3,4 +3,5 @@
 !*.png
 !package*.json
 !index.html
+!voyage.css
 !manifest.webmanifest

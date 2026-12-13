@@ -102,5 +102,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd release
-          sha256sum -- *.apk *.zip > SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Islet Arcade $GITHUB_REF_NAME" ./*.apk ./*.zip SHA256SUMS.txt
+          sha256sum -- *.apk *.zip *.html > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Islet Arcade $GITHUB_REF_NAME" ./*.apk ./*.zip ./*.html SHA256SUMS.txt

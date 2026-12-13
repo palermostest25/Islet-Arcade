@@ -8,6 +8,7 @@ import {crew,pilot,colours,settings,preferences,difficulties,load,save} from './
 import {cinema} from './graphics.js'
 import {replay} from './replay.js'
 import {multiplayer} from './online.js'
+import {pad} from './controller.js'
 
 export function launch(mode,arcade){
 const sea=mode==='reef',air=mode==='sky',boat=mode==='tide',isles=air||boat,get=id=>document.getElementById(id)
@@ -29,7 +30,7 @@ if(isles){
   tasks.splice(0,tasks.length,...jobs[mode],'Mixed voyage');tips.splice(0,tips.length,...instructions[mode],'Watch the objective and action button. Each stop brings a new task.')
 }
 const controls=air?'Auto-cruise. Steer with the stick, up for speed, back to slow. Rise / Dive change altitude. E / Q on keyboard.':boat?'Push up to sail. Hold Port or Starboard to match the trim hint; release both for Centre. E / Q on keyboard.':'Drag the left stick up to go, down to reverse, sideways to turn. '+(sea?'Rise / Dive adjust depth (E / Q).':'Shift boosts. Hold Slide (Space) to drift.')
-const help=`${controls}<br>WASD or arrows · F for action · Esc pauses.`
+const help=`${controls}<br>WASD or arrows · F for action · Esc pauses.<br>Xbox · LS steer · RT / LT go / reverse · RB / LB ${air||sea?'rise / dive':boat?'port / starboard':'boost / slide'} · RS look · A action · Menu pause`
 let story
 let orbit=0,pan=null,visitors=[]
 const prefix=mode
@@ -248,9 +249,9 @@ function objectives(delta){
 }
 function update(delta){
   const pos=player.position,pressed=(...codes)=>Number(codes.some(code=>keys.has(code)))
-  const throttle=clamp(stick.vertical+pressed('KeyW','ArrowUp')-pressed('KeyS','ArrowDown'),-1,1)
-  const steer=clamp(stick.horizontal+pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft'),-1,1)
-  const rise=pressed('up',sea||isles?'KeyE':'ShiftLeft','ShiftRight'),dive=pressed('down',sea||isles?'KeyQ':'Space')
+  const throttle=clamp(pad.power+stick.vertical+pressed('KeyW','ArrowUp')-pressed('KeyS','ArrowDown'),-1,1)
+  const steer=clamp(pad.steer+stick.horizontal+pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft'),-1,1)
+  const rise=pad.rise||pressed('up',sea||isles?'KeyE':'ShiftLeft','ShiftRight'),dive=pad.dive||pressed('down',sea||isles?'KeyQ':'Space')
   const surge=condition===3&&elapsed%12<4?1.28:1
   if(condition===1&&(sea||isles)){
     pos.x+=delta*sin(elapsed*.77)*2.9;pos.z+=delta*cos(elapsed*.32)*2.6
@@ -427,9 +428,11 @@ const online=multiplayer(mode,panel,title,route=>{
 get('online').onclick=()=>online.lobby()
 onblur=()=>{keys.clear();release();if(phase==='play'&&!online.connected)pause()}
 document.onvisibilitychange=()=>{if(document.hidden&&phase==='play'&&!online.connected)pause()}
+Object.assign(pad,{pause,act,ping:act,chart:null,camera:null,view:null})
 get('pause').onclick=pause;get('start').onclick=()=>start(level);get('browse').onclick=()=>browse();get('free').onclick=()=>browse(true)
 get('endless').onclick=endless;get('settings').onclick=()=>preferences(panel,title)
-get('arcade').hidden=!arcade;get('arcade').onclick=()=>location.reload()
+get('arcade').hidden=!arcade&&!sea;get('arcade').onclick=()=>location.reload()
+if(sea&&!arcade)get('arcade').textContent='‹ The Bell Below'
 get('logo').innerHTML=air?'Sky<span>Post</span>':boat?'Tide<span>Club</span>':sea?'Reef<span>Runner</span>':'Pocket<span>Rally</span>'
 title()
 let previous=0,lastHud=0
@@ -438,7 +441,7 @@ function frame(now){
   if(phase!=='play'&&phase!=='home'){previous=now;stamp=now;frames=0;return}
   const interval=Math.max(0,(now-previous)/1000),delta=clamp(interval,0,.12);previous=now;clock+=delta
   if(phase==='play'){
-    if(!pan)orbit*=Math.exp(-delta*5)
+    if(!pan)orbit+=(pad.look*2.9-orbit)*(1-Math.exp(-delta*5))
     elapsed+=interval
     const steps=Math.ceil(delta*60);for(let step=0;step<steps&&phase==='play';step++)update(delta/steps)
     race?.update(elapsed)
